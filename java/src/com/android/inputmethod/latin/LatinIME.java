@@ -80,6 +80,7 @@ import com.android.inputmethod.event.Event;
 import com.android.inputmethod.event.HardwareEventDecoder;
 import com.android.inputmethod.event.HardwareKeyboardEventDecoder;
 import com.android.inputmethod.event.InputTransaction;
+import com.android.inputmethod.keyboard.HardwareKeyboardLayouts;
 import com.android.inputmethod.keyboard.Keyboard;
 import com.android.inputmethod.keyboard.KeyboardActionListener;
 import com.android.inputmethod.keyboard.KeyboardId;
@@ -1378,8 +1379,10 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
             outInsets.touchableInsets = InputMethodService.Insets.TOUCHABLE_INSETS_REGION;
             outInsets.touchableRegion.set(touchLeft, touchTop, touchRight, touchBottom);
         }
-        outInsets.contentTopInsets = visibleTopY;
-        outInsets.visibleTopInsets = visibleTopY;
+        final int contentTopY = visibleTopY
+                + HardwareKeyboardLayouts.getOverlaidHeight(mKeyboardSwitcher.getKeyboard());
+        outInsets.contentTopInsets = contentTopY;
+        outInsets.visibleTopInsets = contentTopY;
         mInsetsUpdater.setInsets(outInsets);
     }
 
