@@ -5,6 +5,8 @@
 
 package com.android.inputmethod.keyboard;
 
+import android.view.KeyEvent;
+
 import com.android.inputmethod.latin.R;
 
 import javax.annotation.Nullable;
@@ -66,5 +68,25 @@ public final class HardwareKeyboardLayouts {
         return keyboard != null && keyboard.mId.mIsHardwareKeyboardLayout
                 && (keyboard.mId.mElementId == KeyboardId.ELEMENT_SYMBOLS
                         || keyboard.mId.mElementId == KeyboardId.ELEMENT_SYMBOLS_SHIFTED);
+    }
+
+    @Nullable
+    public static Key findKeyMappedToHardwareKey(@Nullable final Keyboard keyboard,
+            final KeyEvent keyEvent) {
+        if (keyboard == null || !keyboard.mId.mIsHardwareKeyboardLayout
+                || keyboard.mId.isAlphabetKeyboard()) {
+            return null;
+        }
+        final int codePoint = keyEvent.getUnicodeChar(0);
+        if (codePoint == 0) {
+            return null;
+        }
+        final String keyLabel = new String(Character.toChars(codePoint));
+        for (final Key key : keyboard.getSortedKeys()) {
+            if (keyLabel.equalsIgnoreCase(key.getHintLabel())) {
+                return key;
+            }
+        }
+        return null;
     }
 }
