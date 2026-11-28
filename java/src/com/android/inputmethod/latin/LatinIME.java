@@ -151,12 +151,6 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
             "com.android.inputmethod.latin.HIDE_SOFT_INPUT";
 
     /**
-     * A custom permission for external apps to send {@link #ACTION_HIDE_SOFT_INPUT}.
-     */
-    static final String PERMISSION_HIDE_SOFT_INPUT =
-            "com.android.inputmethod.latin.HIDE_SOFT_INPUT";
-
-    /**
      * The name of the scheme used by the Package Manager to warn of a new package installation,
      * replacement or removal.
      */
@@ -669,12 +663,14 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
 
         final IntentFilter hideSoftInputFilter = new IntentFilter();
         hideSoftInputFilter.addAction(ACTION_HIDE_SOFT_INPUT);
+        // Declared as ${applicationId}.HIDE_SOFT_INPUT in the manifest.
+        final String hideSoftInputPermission = getPackageName() + ".HIDE_SOFT_INPUT";
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             registerReceiver(mHideSoftInputReceiver, hideSoftInputFilter,
-                    PERMISSION_HIDE_SOFT_INPUT, null /* scheduler */, Context.RECEIVER_EXPORTED);
+                    hideSoftInputPermission, null /* scheduler */, Context.RECEIVER_EXPORTED);
         } else {
             registerReceiver(mHideSoftInputReceiver, hideSoftInputFilter,
-                    PERMISSION_HIDE_SOFT_INPUT, null /* scheduler */);
+                    hideSoftInputPermission, null /* scheduler */);
         }
 
         StatsUtils.onCreate(mSettings.getCurrent(), mRichImm);

@@ -17,7 +17,6 @@
 package com.android.inputmethod.dictionarypack;
 
 import android.content.ContentProvider;
-import android.content.ContentResolver;
 import android.content.ContentValues;
 import android.content.Context;
 import android.content.UriMatcher;
@@ -50,8 +49,6 @@ public final class DictionaryProvider extends ContentProvider {
     private static final String TAG = DictionaryProvider.class.getSimpleName();
     public static final boolean DEBUG = false;
 
-    public static final Uri CONTENT_URI =
-            Uri.parse(ContentResolver.SCHEME_CONTENT + "://" + DictionaryPackConstants.AUTHORITY);
     private static final String QUERY_PARAMETER_MAY_PROMPT_USER = "mayPrompt";
     private static final String QUERY_PARAMETER_TRUE = "true";
     private static final String QUERY_PARAMETER_DELETE_RESULT = "result";
@@ -64,20 +61,8 @@ public final class DictionaryProvider extends ContentProvider {
     private static final int DICTIONARY_V2_WHOLE_LIST = 4;
     private static final int DICTIONARY_V2_DICT_INFO = 5;
     private static final int DICTIONARY_V2_DATAFILE = 6;
-    private static final UriMatcher sUriMatcherV1 = new UriMatcher(NO_MATCH);
-    private static final UriMatcher sUriMatcherV2 = new UriMatcher(NO_MATCH);
-    static
-    {
-        sUriMatcherV1.addURI(DictionaryPackConstants.AUTHORITY, "list", DICTIONARY_V1_WHOLE_LIST);
-        sUriMatcherV1.addURI(DictionaryPackConstants.AUTHORITY, "*", DICTIONARY_V1_DICT_INFO);
-        sUriMatcherV2.addURI(DictionaryPackConstants.AUTHORITY, "*/metadata",
-                DICTIONARY_V2_METADATA);
-        sUriMatcherV2.addURI(DictionaryPackConstants.AUTHORITY, "*/list", DICTIONARY_V2_WHOLE_LIST);
-        sUriMatcherV2.addURI(DictionaryPackConstants.AUTHORITY, "*/dict/*",
-                DICTIONARY_V2_DICT_INFO);
-        sUriMatcherV2.addURI(DictionaryPackConstants.AUTHORITY, "*/datafile/*",
-                DICTIONARY_V2_DATAFILE);
-    }
+    private final UriMatcher mUriMatcherV1 = new UriMatcher(NO_MATCH);
+    private final UriMatcher mUriMatcherV2 = new UriMatcher(NO_MATCH);
 
     // MIME types for dictionary and dictionary list, as required by ContentProvider contract.
     public static final String DICT_LIST_MIME_TYPE =
@@ -160,16 +145,23 @@ public final class DictionaryProvider extends ContentProvider {
 
     @Override
     public boolean onCreate() {
+        final String authority = getContext().getString(R.string.authority);
+        mUriMatcherV1.addURI(authority, "list", DICTIONARY_V1_WHOLE_LIST);
+        mUriMatcherV1.addURI(authority, "*", DICTIONARY_V1_DICT_INFO);
+        mUriMatcherV2.addURI(authority, "*/metadata", DICTIONARY_V2_METADATA);
+        mUriMatcherV2.addURI(authority, "*/list", DICTIONARY_V2_WHOLE_LIST);
+        mUriMatcherV2.addURI(authority, "*/dict/*", DICTIONARY_V2_DICT_INFO);
+        mUriMatcherV2.addURI(authority, "*/datafile/*", DICTIONARY_V2_DATAFILE);
         return true;
     }
 
-    private static int matchUri(final Uri uri) {
+    private int matchUri(final Uri uri) {
         int protocolVersion = 1;
         final String protocolVersionArg = uri.getQueryParameter(QUERY_PARAMETER_PROTOCOL_VERSION);
         if ("2".equals(protocolVersionArg)) protocolVersion = 2;
         switch (protocolVersion) {
-            case 1: return sUriMatcherV1.match(uri);
-            case 2: return sUriMatcherV2.match(uri);
+            case 1: return mUriMatcherV1.match(uri);
+            case 2: return mUriMatcherV2.match(uri);
             default: return NO_MATCH;
         }
     }
@@ -215,7 +207,7 @@ public final class DictionaryProvider extends ContentProvider {
      * ?protocol= query parameter. If absent or not well-formed, it defaults to 1.
      * @see android.content.ContentProvider#query(Uri, String[], String, String[], String)
      *
-     * @param uri a content uri (see sUriMatcherV{1,2} at the top of this file for format)
+     * @param uri a content uri (see mUriMatcherV{1,2} at the top of this file for format)
      * @param projection ignored. All columns are always returned.
      * @param selection ignored.
      * @param selectionArgs ignored.
@@ -484,7 +476,7 @@ public final class DictionaryProvider extends ContentProvider {
     /**
      * Insert data into the provider. May be either a metadata source URL or some dictionary info.
      *
-     * @param uri the designated content URI. See sUriMatcherV{1,2} for available URIs.
+     * @param uri the designated content URI. See mUriMatcherV{1,2} for available URIs.
      * @param values the values to insert for this content uri
      * @return the URI for the newly inserted item. May be null if arguments don't allow for insert
      */

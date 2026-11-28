@@ -17,6 +17,7 @@
 package com.android.inputmethod.latin;
 
 import android.app.DownloadManager;
+import android.app.ActivityManager;
 import android.content.BroadcastReceiver;
 import android.content.ComponentName;
 import android.content.Context;
@@ -103,7 +104,14 @@ public final class SystemBroadcastReceiver extends BroadcastReceiver {
                 !imm.getInputMethodList().isEmpty();
         final boolean isCurrentImeOfCurrentUser = isInputMethodManagerValidForUserOfThisProcess
                 && UncachedInputMethodManagerUtils.isThisImeCurrent(context, imm);
-        if (!isCurrentImeOfCurrentUser) {
+        // Never while showing UI (settings): killing it mid-broadcast makes the system restart
+        // the process to redeliver, and a process leaving the stopped state is sent
+        // BOOT_COMPLETED again, so the two would loop.
+        final ActivityManager.RunningAppProcessInfo state =
+                new ActivityManager.RunningAppProcessInfo();
+        ActivityManager.getMyMemoryState(state);
+        if (!isCurrentImeOfCurrentUser && state.importance
+                > ActivityManager.RunningAppProcessInfo.IMPORTANCE_VISIBLE) {
             final int myPid = Process.myPid();
             Log.i(TAG, "Killing my process: pid=" + myPid);
             Process.killProcess(myPid);
