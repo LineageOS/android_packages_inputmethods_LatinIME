@@ -46,6 +46,8 @@ android {
 
     buildTypes {
         debug {
+            applicationIdSuffix '.debug'
+            versionNameSuffix '-debug'
             minifyEnabled false
         }
         release {
@@ -65,6 +67,10 @@ android {
             res.srcDirs = ['java/res']
             java.srcDirs = ['common/src', 'java/src']
             manifest.srcFile 'java/AndroidManifest.xml'
+        }
+
+        debug {
+            res.srcDirs = ['java/debug/res']
         }
 
         androidTest {
