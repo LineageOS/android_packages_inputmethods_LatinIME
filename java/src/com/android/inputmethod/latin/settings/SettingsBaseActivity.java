@@ -24,7 +24,10 @@ import com.google.android.material.color.DynamicColors;
 
 public abstract class SettingsBaseActivity extends AppCompatActivity
         implements PreferenceFragmentCompat.OnPreferenceStartFragmentCallback {
+    public static final String EXTRA_SHOW_HOME_AS_UP = "show_home_as_up";
+
     private CharSequence mInitialTitle;
+    private boolean mShowHomeAsUpAtRoot;
 
     protected abstract Fragment createDefaultFragment();
 
@@ -37,20 +40,19 @@ public abstract class SettingsBaseActivity extends AppCompatActivity
         setSupportActionBar(findViewById(R.id.toolbar));
         final ActionBar actionBar = getSupportActionBar();
         if (actionBar != null) {
-            actionBar.setDisplayHomeAsUpEnabled(true);
             actionBar.setDisplayShowHomeEnabled(true);
         }
-
+        // Off when launched from our own launcher entry: up would just leave the app.
+        mShowHomeAsUpAtRoot = getIntent().getBooleanExtra(EXTRA_SHOW_HOME_AS_UP, true);
         mInitialTitle = getTitle();
         final FragmentManager fragmentManager = getSupportFragmentManager();
-        fragmentManager.addOnBackStackChangedListener(this::updateTitle);
+        fragmentManager.addOnBackStackChangedListener(this::updateActionBar);
         if (savedInstanceState == null) {
             fragmentManager.beginTransaction()
                     .replace(R.id.settings, createDefaultFragment())
                     .commit();
-        } else {
-            updateTitle();
         }
+        updateActionBar();
     }
 
     @Override
@@ -83,11 +85,15 @@ public abstract class SettingsBaseActivity extends AppCompatActivity
         return findViewById(R.id.appBarLayout);
     }
 
-    private void updateTitle() {
+    private void updateActionBar() {
         final FragmentManager fragmentManager = getSupportFragmentManager();
         final int count = fragmentManager.getBackStackEntryCount();
         final String name = count == 0 ? null
                 : fragmentManager.getBackStackEntryAt(count - 1).getName();
         setTitle(name != null ? name : mInitialTitle);
+        final ActionBar actionBar = getSupportActionBar();
+        if (actionBar != null) {
+            actionBar.setDisplayHomeAsUpEnabled(count > 0 || mShowHomeAsUpAtRoot);
+        }
     }
 }
