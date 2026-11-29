@@ -8,23 +8,28 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/coordinatorLayout"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:background="?attr/colorSurfaceContainer">
 
     <com.google.android.material.appbar.AppBarLayout
         android:id="@+id/appBarLayout"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:background="?attr/colorSurfaceContainer"
         android:fitsSystemWindows="true"
+        app:liftOnScrollColor="?attr/colorSurfaceContainer"
         app:liftOnScrollTargetViewId="@+id/settings">
 
         <com.google.android.material.appbar.CollapsingToolbarLayout
             style="?attr/collapsingToolbarLayoutLargeStyle"
             android:layout_width="match_parent"
             android:layout_height="179dp"
+            app:contentScrim="?attr/colorSurfaceContainer"
             app:expandedTitleMarginBottom="31dp"
             app:expandedTitleMarginStart="24dp"
             app:expandedTitleTextAppearance="?attr/textAppearanceDisplaySmall"
             app:layout_scrollFlags="scroll|exitUntilCollapsed|snap"
+            app:statusBarScrim="?attr/colorSurfaceContainer"
             app:titleCollapseMode="fade"
             app:toolbarId="@id/toolbar">
 
@@ -32,6 +37,7 @@
                 android:id="@+id/toolbar"
                 android:layout_width="match_parent"
                 android:layout_height="?actionBarSize"
+                android:paddingStart="8dp"
                 android:elevation="0dp"
                 app:layout_collapseMode="pin" />
 
