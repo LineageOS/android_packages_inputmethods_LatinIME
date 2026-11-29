@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "95a7c5d9_6a778588",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 15346
+      },
+      "writtenOn": "2026-11-29T10:55:46Z",
+      "side": 1,
+      "message": "https://gist.github.com/niclimcy/800380a171dc12922ba146c2802d4915",
+      "revId": "950a80b5aa53d840d7f295e892e92274efa9240a",
+      "serverId": "1ec6b3db-b2c1-4fa4-84a2-4c7efe89ba71"
+    }
+  ]
+}
