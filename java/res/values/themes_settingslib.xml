@@ -19,6 +19,12 @@
         <item name="preferenceTheme">@style/Theme.SettingsLib.PreferenceTheme</item>
     </style>
 
+    <!-- Translucent so nothing flashes when the wizard goes straight on to settings. -->
+    <style name="Theme.SettingsLib.Setup">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+    </style>
+
     <!-- Settings alert dialog theme. -->
     <style name="Theme.SettingsLib.AlertDialog"
         parent="ThemeOverlay.Material3Expressive.MaterialAlertDialog">
