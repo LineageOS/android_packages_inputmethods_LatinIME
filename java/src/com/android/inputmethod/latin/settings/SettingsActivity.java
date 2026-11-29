@@ -20,14 +20,12 @@ import android.content.Intent;
 import android.os.Bundle;
 
 import androidx.annotation.NonNull;
-import androidx.appcompat.app.ActionBar;
 import androidx.fragment.app.Fragment;
 
 import com.android.inputmethod.latin.permissions.PermissionsManager;
 import com.android.inputmethod.latin.utils.StatsUtils;
 
 public final class SettingsActivity extends SettingsBaseActivity {
-    public static final String EXTRA_SHOW_HOME_AS_UP = "show_home_as_up";
     public static final String EXTRA_ENTRY_KEY = "entry";
     public static final String EXTRA_ENTRY_VALUE_LONG_PRESS_COMMA = "long_press_comma";
     public static final String EXTRA_ENTRY_VALUE_APP_ICON = "app_icon";
@@ -42,11 +40,7 @@ public final class SettingsActivity extends SettingsBaseActivity {
     @Override
     protected void onCreate(final Bundle savedState) {
         super.onCreate(savedState);
-        final ActionBar actionBar = getSupportActionBar();
         final Intent intent = getIntent();
-        if (actionBar != null && !intent.getBooleanExtra(EXTRA_SHOW_HOME_AS_UP, true)) {
-            actionBar.setDisplayHomeAsUpEnabled(false);
-        }
         StatsUtils.onSettingsActivity(
                 intent.hasExtra(EXTRA_ENTRY_KEY) ? intent.getStringExtra(EXTRA_ENTRY_KEY)
                         : EXTRA_ENTRY_VALUE_SYSTEM_SETTINGS);

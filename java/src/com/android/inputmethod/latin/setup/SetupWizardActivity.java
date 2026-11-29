@@ -224,6 +224,7 @@ public final class SetupWizardActivity extends AppCompatActivity implements View
                 | Intent.FLAG_ACTIVITY_CLEAR_TOP);
         intent.putExtra(SettingsActivity.EXTRA_ENTRY_KEY,
                 SettingsActivity.EXTRA_ENTRY_VALUE_APP_ICON);
+        intent.putExtra(SettingsActivity.EXTRA_SHOW_HOME_AS_UP, false);
         startActivity(intent);
     }
 
