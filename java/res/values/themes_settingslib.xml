@@ -19,6 +19,11 @@
         <item name="preferenceTheme">@style/Theme.SettingsLib.PreferenceTheme</item>
     </style>
 
+    <style name="Theme.SettingsLib.Setup">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+    </style>
+
     <!-- Settings alert dialog theme. -->
     <style name="Theme.SettingsLib.AlertDialog"
         parent="ThemeOverlay.Material3Expressive.MaterialAlertDialog">

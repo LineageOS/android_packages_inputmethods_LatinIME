@@ -17,22 +17,33 @@
 ** limitations under the License.
 */
 -->
-
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content"
+    android:layout_height="match_parent"
     android:orientation="vertical">
     <TextView
         android:id="@+id/setup_step_title"
-        style="@style/setupStepTitleStyle"
-        android:paddingTop="@dimen/setup_step_vertical_padding"
-        android:paddingBottom="@dimen/setup_step_vertical_padding" />
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:textAppearance="?attr/textAppearanceDisplaySmall"
+        android:textColor="?attr/colorOnSurface" />
     <TextView
         android:id="@+id/setup_step_instruction"
-        style="@style/setupStepInstructionStyle"
-        android:paddingBottom="@dimen/setup_step_vertical_padding" />
-    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:textAppearance="?attr/textAppearanceBodyLarge"
+        android:textColor="?attr/colorOnSurfaceVariant" />
+    <Space
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+    <com.google.android.material.button.MaterialButton
         android:id="@+id/setup_step_action_label"
-        style="@style/setupStepActionLabelStyle"
-        android:layout_marginTop="@dimen/setup_step_horizontal_line_height" />
+        style="@style/Widget.Material3Expressive.Button.TonalButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="end"
+        android:layout_marginTop="24dp" />
 </LinearLayout>
