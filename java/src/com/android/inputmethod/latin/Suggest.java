@@ -187,7 +187,13 @@ public final class Suggest {
 
         final SuggestedWordInfo whitelistedWordInfo =
                 getWhitelistedWordInfoOrNull(suggestionsContainer);
-        final String whitelistedWord = whitelistedWordInfo == null
+        // A whitelist entry from another enabled language must not force-correct a word that is
+        // valid (e.g. English "un" -> "in" over French "un").
+        final boolean isWhitelistFromOtherLanguage = whitelistedWordInfo != null
+                && !whitelistedWordInfo.mSourceDict.mLocale.equals(locale)
+                && (sourceDictionaryOfRemovedWord != null
+                        || mDictionaryFacilitator.isValidSuggestionWord(consideredWord));
+        final String whitelistedWord = whitelistedWordInfo == null || isWhitelistFromOtherLanguage
                 ? null : whitelistedWordInfo.mWord;
         final boolean resultsArePredictions = !wordComposer.isComposingWord();
 
