@@ -26,8 +26,26 @@
     <string name="space_trackpad_summary">Sveip på mellomromstasten for å flytta skrivemerket</string>
     <string name="backspace_trackpad">Styreflate på rettetasten</string>
     <string name="backspace_trackpad_summary">Sveip over rettetasten for å sletta ord</string>
+    <string name="swipe_down_for_digits">Sveip ned for tal</string>
+    <string name="swipe_down_for_digits_summary">Sveip ned på ein tast for å skriva talet som står på han</string>
+    <string name="show_clipboard_suggestions">Framlegg frå utklippstavla</string>
+    <string name="show_clipboard_suggestions_summary">Gje framlegg om nyleg kopiert tekst og stadfestingskodar</string>
+    <string name="clipboard_suggestion_description">Lim inn <xliff:g id="text" example="482913">%s</xliff:g></string>
+    <string name="clipboard_suggestion_sensitive_description">Lim inn kopiert tekst</string>
     <string name="show_longpress_hints">Vis hint for lange trykk</string>
     <string name="show_longpress_hints_summary">Viser hint for lange trykk på tastar som støttar det</string>
     <string name="show_emoji_key">Vis emoji-tast</string>
     <string name="show_emoji_key_summary">Vis alltid emoji-tast. Når dette valet er slått på, kan ikkje tasten for språkbyte visast.</string>
+    <string name="enable_split_keyboard_summary">Berre i liggjande vising</string>
+    <string name="split_keyboard_duplicate_keys">Dobble midttastar</string>
+    <string name="split_keyboard_duplicate_keys_summary">Vis tastar nær midten på båe halvdelane</string>
+    <string name="spoken_description_split_keyboard">Del tastaturet</string>
+    <string name="spoken_description_merge_keyboard">Slå saman tastaturet</string>
+    <string name="spoken_description_float_keyboard">La tastaturet flyta</string>
+    <string name="spoken_description_dock_keyboard">Fest tastaturet</string>
+    <string name="floating_keyboard_drag_handle">Flytt tastaturet</string>
+    <string name="floating_keyboard_resize_handle">Endra storleik på tastaturet</string>
+    <string name="floating_keyboard_reset">Nullstill</string>
+    <string name="floating_keyboard_hide">Gøym tastaturet</string>
+    <string name="floating_keyboard_switch_ime">Byt inndatametode</string>
 </resources>

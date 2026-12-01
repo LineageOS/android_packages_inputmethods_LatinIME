@@ -26,6 +26,8 @@
     <string name="space_trackpad_summary">Desliza sobre la barra espaciadora para mover el cursor</string>
     <string name="backspace_trackpad">Tecla de retroceso del panel táctil</string>
     <string name="backspace_trackpad_summary">Desliza el dedo sobre la tecla de retroceso para borrar palabras</string>
+    <string name="swipe_down_for_digits">Desliza hacia abajo para ver los números</string>
+    <string name="swipe_down_for_digits_summary">Desliza hacia abajo sobre una tecla para escribir el número que aparece en ella</string>
     <string name="show_clipboard_suggestions">Sugerencias del portapapeles</string>
     <string name="show_clipboard_suggestions_summary">Sugerir texto copiado recientemente y códigos de verificación</string>
     <string name="clipboard_suggestion_description">Pegar <xliff:g id="text" example="482913">%s</xliff:g></string>

@@ -20,6 +20,10 @@
     <string name="prefs_keyboard_height_scale">鍵盤高度比例</string>
     <string name="number_row">數字列</string>
     <string name="space_trackpad_summary">在空格鍵上滑動以移動游標</string>
+    <string name="show_clipboard_suggestions">根據剪貼簿內容建議</string>
+    <string name="show_clipboard_suggestions_summary">建議最近複製的文字和驗證碼</string>
+    <string name="clipboard_suggestion_description">貼上 <xliff:g id="text" example="482913">%s</xliff:g></string>
+    <string name="clipboard_suggestion_sensitive_description">貼上已複製的文字</string>
     <string name="show_longpress_hints_summary">為支援長按的按鍵顯示提示</string>
     <string name="show_emoji_key">顯示表情符號鍵</string>
     <string name="show_emoji_key_summary">一律顯示表情符號鍵。啟用此選項後，將不會顯示語言切換鍵。</string>
