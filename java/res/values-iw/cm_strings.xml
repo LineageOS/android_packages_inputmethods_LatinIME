@@ -26,6 +26,12 @@
     <string name="space_trackpad_summary">החלקה על מקש הרווח להזזת הסמן</string>
     <string name="backspace_trackpad">החלקה על מקש המחיקה</string>
     <string name="backspace_trackpad_summary">החלקה על מקש המחיקה למחיקת מילים</string>
+    <string name="swipe_down_for_digits">החלקה למטה להקלדת ספרות</string>
+    <string name="swipe_down_for_digits_summary">החלקה למטה על מקש מקלידה את הספרה שמוצגת עליו</string>
+    <string name="show_clipboard_suggestions">הצעות מלוח הגזירים</string>
+    <string name="show_clipboard_suggestions_summary">הצעת טקסט שהועתק לאחרונה וקודי אימות</string>
+    <string name="clipboard_suggestion_description">הדבקת <xliff:g id="text" example="482913">%s</xliff:g></string>
+    <string name="clipboard_suggestion_sensitive_description">הדבקת הטקסט שהועתק</string>
     <string name="show_longpress_hints">הצגת רמזים בלחיצה ארוכה על מקש</string>
     <string name="show_longpress_hints_summary">הצגת רמזים בלחיצה ארוכה על מקשים נתמכים</string>
     <string name="show_emoji_key">הצגת מקש אמוג\'י</string>
