@@ -148,7 +148,6 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
     static final long DELAY_DEALLOCATE_MEMORY_MILLIS = TimeUnit.SECONDS.toMillis(10);
 
     private static final int MAX_SPACESLIDE_CHARS = 32;
-    private static final float CENTER_SUGGESTION_POSITION = 0.5f;
 
     /**
      * A broadcast intent action to hide the software keyboard.
@@ -2054,6 +2053,9 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
             }
             return true;
         }
+        if (hasSuggestionSelection() && onKeyDownWithSuggestionSelection(keyEvent)) {
+            return true;
+        }
         mTouchKeyboardGestureDetector.onHardwareKeyDown(keyEvent.getEventTime());
         if (shouldHandleReducedHardwareKey(keyEvent)) {
             return onReducedHardwareKeyDown(keyCode, keyEvent);
@@ -2172,9 +2174,17 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
     };
 
     private void onTouchKeyboardDpadSwipe(final int keyCode) {
-        switch (TouchKeyboardGestureDetector.classifyDpadKey(keyCode)) {
+        final TouchKeyboardGestureDetector.Swipe swipe =
+                TouchKeyboardGestureDetector.classifyDpadKey(keyCode);
+        if (hasSuggestionSelection()) {
+            onSuggestionSelectionSwipe(swipe);
+            return;
+        }
+        switch (swipe) {
         case UP:
-            mTouchKeyboardGestureListener.onSwipeUp(CENTER_SUGGESTION_POSITION);
+            if (mSuggestionStripView != null) {
+                mSuggestionStripView.startSuggestionSelection();
+            }
             break;
         case DOWN:
             mTouchKeyboardGestureListener.onSwipeDown();
@@ -2188,6 +2198,39 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
         default:
             break;
         }
+    }
+
+    private void onSuggestionSelectionSwipe(final TouchKeyboardGestureDetector.Swipe swipe) {
+        switch (swipe) {
+        case UP:
+            mSuggestionStripView.commitSuggestionSelection();
+            break;
+        case DOWN:
+            mSuggestionStripView.cancelSuggestionSelection();
+            break;
+        case LEFT:
+            mSuggestionStripView.moveSuggestionSelection(-1);
+            break;
+        case RIGHT:
+            mSuggestionStripView.moveSuggestionSelection(1);
+            break;
+        default:
+            break;
+        }
+    }
+
+    private boolean hasSuggestionSelection() {
+        return mSuggestionStripView != null && mSuggestionStripView.hasSuggestionSelection();
+    }
+
+    private boolean onKeyDownWithSuggestionSelection(final KeyEvent keyEvent) {
+        if (keyEvent.getKeyCode() != KeyEvent.KEYCODE_SPACE || !keyEvent.hasNoModifiers()) {
+            mSuggestionStripView.cancelSuggestionSelection();
+            return false;
+        }
+        mInputLogic.mCurrentlyPressedHardwareKeys.add(getHardwareKeyIdentifier(keyEvent));
+        mSuggestionStripView.commitSuggestionSelection();
+        return true;
     }
 
     private boolean isTouchKeyboardSwipe(final KeyEvent keyEvent) {

@@ -60,6 +60,7 @@ import com.android.inputmethod.latin.utils.ImportantNoticeUtils;
 import com.android.inputmethod.latin.utils.SplitKeyboardUtils;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 import javax.annotation.Nonnull;
@@ -82,6 +83,7 @@ public final class SuggestionStripView extends RelativeLayout implements OnClick
     private static final int TOOL_KEY_ALPHA_ON = 255;
     private static final int TOOL_KEY_ALPHA_OFF = 128;
     private static final String SENSITIVE_CLIPBOARD_LABEL = "\u2022\u2022\u2022\u2022\u2022\u2022";
+    static final int NO_SELECTION = -1;
 
     private final ViewGroup mSuggestionsStrip;
     private final ImageButton mVoiceKey;
@@ -108,6 +110,7 @@ public final class SuggestionStripView extends RelativeLayout implements OnClick
     Listener mListener;
     private SuggestedWords mSuggestedWords = SuggestedWords.getEmptyInstance();
     private int mStartIndexOfMoreSuggestions;
+    private int mSelectedSuggestionIndex = NO_SELECTION;
 
     private final SuggestionStripLayoutHelper mLayoutHelper;
     private final StripVisibilityGroup mStripVisibilityGroup;
@@ -394,6 +397,7 @@ public final class SuggestionStripView extends RelativeLayout implements OnClick
     }
 
     public void clear() {
+        mSelectedSuggestionIndex = NO_SELECTION;
         mSuggestionsStrip.removeAllViews();
         removeAllDebugInfoViews();
         mStripVisibilityGroup.showSuggestionsStrip(shouldShowClipboardSuggestion());
@@ -602,6 +606,72 @@ public final class SuggestionStripView extends RelativeLayout implements OnClick
         me.setAction(hoverAction);
         mMoreSuggestionsView.onHoverEvent(me);
         return true;
+    }
+
+    public boolean hasSuggestionSelection() {
+        return mSelectedSuggestionIndex != NO_SELECTION;
+    }
+
+    public void startSuggestionSelection() {
+        final List<View> suggestionViews = getVisibleSuggestionViews();
+        if (!suggestionViews.isEmpty()) {
+            selectSuggestion(suggestionViews, suggestionViews.size() / 2);
+        }
+    }
+
+    public void moveSuggestionSelection(final int offset) {
+        final List<View> suggestionViews = getVisibleSuggestionViews();
+        final int index = moveSelection(mSelectedSuggestionIndex, offset, suggestionViews.size());
+        if (index == NO_SELECTION) {
+            cancelSuggestionSelection();
+            return;
+        }
+        selectSuggestion(suggestionViews, index);
+    }
+
+    public void commitSuggestionSelection() {
+        final List<View> suggestionViews = getVisibleSuggestionViews();
+        final int index = mSelectedSuggestionIndex;
+        cancelSuggestionSelection();
+        if (index >= 0 && index < suggestionViews.size()) {
+            onClick(suggestionViews.get(index));
+        }
+    }
+
+    public void cancelSuggestionSelection() {
+        mSelectedSuggestionIndex = NO_SELECTION;
+        for (final View suggestionView : getVisibleSuggestionViews()) {
+            suggestionView.setPressed(false);
+        }
+    }
+
+    static int moveSelection(final int currentIndex, final int offset, final int count) {
+        if (currentIndex == NO_SELECTION || count == 0) {
+            return NO_SELECTION;
+        }
+        return Math.max(0, Math.min(count - 1, currentIndex + offset));
+    }
+
+    private void selectSuggestion(final List<View> suggestionViews, final int index) {
+        for (int i = 0; i < suggestionViews.size(); i++) {
+            suggestionViews.get(i).setPressed(i == index);
+        }
+        mSelectedSuggestionIndex = index;
+    }
+
+    private List<View> getVisibleSuggestionViews() {
+        final List<View> suggestionViews = new ArrayList<>();
+        if (!mSuggestionsStrip.isShown()) {
+            return suggestionViews;
+        }
+        for (int i = 0; i < mSuggestionsStrip.getChildCount(); i++) {
+            final View child = mSuggestionsStrip.getChildAt(i);
+            if (child.getVisibility() == VISIBLE && child.getTag() != null) {
+                suggestionViews.add(child);
+            }
+        }
+        suggestionViews.sort(Comparator.comparingInt(View::getLeft));
+        return suggestionViews;
     }
 
     public void pickSuggestionAt(final float horizontalPosition) {
