@@ -247,9 +247,28 @@ public final class SuggestionStripView extends RelativeLayout implements OnClick
         final int visibility = isVisible ? VISIBLE : (isFullscreenMode ? GONE : INVISIBLE);
         setVisibility(visibility);
         final SettingsValues currentSettingsValues = Settings.getInstance().getCurrent();
+        updateStripSize(currentSettingsValues.mHasReducedHardwareKeyboard);
         mVoiceKey.setVisibility(currentSettingsValues.mShowsVoiceInputKey ? VISIBLE : INVISIBLE);
         updateSplitKey();
         updateFloatKey();
+    }
+
+    private void updateStripSize(final boolean hasReducedHardwareKeyboard) {
+        final Resources res = getResources();
+        final int height = res.getDimensionPixelSize(hasReducedHardwareKeyboard
+                ? R.dimen.config_hardware_keyboard_suggestions_strip_height
+                : R.dimen.config_suggestions_strip_height);
+        final ViewGroup.LayoutParams params = getLayoutParams();
+        if (params != null && params.height != height) {
+            params.height = height;
+            setLayoutParams(params);
+        }
+        final float textSize = res.getDimension(hasReducedHardwareKeyboard
+                ? R.dimen.config_hardware_keyboard_suggestion_text_size
+                : R.dimen.config_suggestion_text_size);
+        for (final TextView wordView : mWordViews) {
+            wordView.setTextSize(TypedValue.COMPLEX_UNIT_PX, textSize);
+        }
     }
 
     public ColorStateList getToolKeyTintList() {

@@ -5,4 +5,6 @@
 -->
 <resources>
     <dimen name="config_hardware_keyboard_row_height">48dp</dimen>
+    <dimen name="config_hardware_keyboard_suggestions_strip_height">48dp</dimen>
+    <dimen name="config_hardware_keyboard_suggestion_text_size">21dp</dimen>
 </resources>
