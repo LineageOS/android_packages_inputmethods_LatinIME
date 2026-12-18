@@ -1553,9 +1553,7 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
                     getCurrentAutoCapsState(), getCurrentRecapitalizeState());
         }
         if (hasSuggestionStripView()) {
-            mSuggestionStripView.updateVisibility(
-                    !mSettings.getCurrent().mInputAttributes.mIsPasswordField,
-                    isFullscreenMode());
+            updateSuggestionStripVisibility(mSettings.getCurrent());
         }
     }
 
@@ -1848,10 +1846,7 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
         final boolean shouldShowSuggestionCandidates =
                 currentSettingsValues.mInputAttributes.mShouldShowSuggestions
                 && currentSettingsValues.isSuggestionsEnabledPerUserSettings();
-        final boolean shouldShowSuggestionsStrip =
-                !currentSettingsValues.mInputAttributes.mIsPasswordField;
-        mSuggestionStripView.updateVisibility(shouldShowSuggestionsStrip, isFullscreenMode());
-        if (!shouldShowSuggestionsStrip) {
+        if (!updateSuggestionStripVisibility(currentSettingsValues)) {
             return;
         }
 
@@ -2231,6 +2226,22 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
         mInputLogic.mCurrentlyPressedHardwareKeys.add(getHardwareKeyIdentifier(keyEvent));
         mSuggestionStripView.commitSuggestionSelection();
         return true;
+    }
+
+    private boolean updateSuggestionStripVisibility(final SettingsValues settingsValues) {
+        final boolean shouldShowSuggestionsStrip = shouldShowSuggestionStrip(settingsValues);
+        mSuggestionStripView.updateVisibility(shouldShowSuggestionsStrip,
+                isFullscreenMode() || settingsValues.mHasReducedHardwareKeyboard);
+        return shouldShowSuggestionsStrip;
+    }
+
+    private static boolean shouldShowSuggestionStrip(final SettingsValues settingsValues) {
+        if (settingsValues.mInputAttributes.mIsPasswordField) {
+            return false;
+        }
+        return !settingsValues.mHasReducedHardwareKeyboard
+                || (settingsValues.mInputAttributes.mShouldShowSuggestions
+                        && settingsValues.isSuggestionsEnabledPerUserSettings());
     }
 
     private boolean isTouchKeyboardSwipe(final KeyEvent keyEvent) {
