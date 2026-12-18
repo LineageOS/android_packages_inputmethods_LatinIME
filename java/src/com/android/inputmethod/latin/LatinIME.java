@@ -148,6 +148,7 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
     static final long DELAY_DEALLOCATE_MEMORY_MILLIS = TimeUnit.SECONDS.toMillis(10);
 
     private static final int MAX_SPACESLIDE_CHARS = 32;
+    private static final float CENTER_SUGGESTION_POSITION = 0.5f;
 
     /**
      * A broadcast intent action to hide the software keyboard.
@@ -2046,6 +2047,13 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
                     getApplicationContext().getResources());
         }
         mEmojiAltPhysicalKeyDetector.onKeyDown(keyEvent);
+        if (isTouchKeyboardSwipe(keyEvent)) {
+            mInputLogic.mCurrentlyPressedHardwareKeys.add(getHardwareKeyIdentifier(keyEvent));
+            if (keyEvent.getRepeatCount() == 0) {
+                onTouchKeyboardDpadSwipe(keyEvent.getKeyCode());
+            }
+            return true;
+        }
         mTouchKeyboardGestureDetector.onHardwareKeyDown(keyEvent.getEventTime());
         if (shouldHandleReducedHardwareKey(keyEvent)) {
             return onReducedHardwareKeyDown(keyCode, keyEvent);
@@ -2075,6 +2083,11 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
                     getApplicationContext().getResources());
         }
         mEmojiAltPhysicalKeyDetector.onKeyUp(keyEvent);
+        if (TouchKeyboardGestureDetector.isDpadSwipeKey(keyCode)
+                && mInputLogic.mCurrentlyPressedHardwareKeys.remove(
+                        getHardwareKeyIdentifier(keyEvent))) {
+            return true;
+        }
         if (!ProductionFlags.IS_HARDWARE_KEYBOARD_SUPPORTED && !hasReducedHardwareKeyboard()) {
             return super.onKeyUp(keyCode, keyEvent);
         }
@@ -2157,6 +2170,31 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
             }
         }
     };
+
+    private void onTouchKeyboardDpadSwipe(final int keyCode) {
+        switch (TouchKeyboardGestureDetector.classifyDpadKey(keyCode)) {
+        case UP:
+            mTouchKeyboardGestureListener.onSwipeUp(CENTER_SUGGESTION_POSITION);
+            break;
+        case DOWN:
+            mTouchKeyboardGestureListener.onSwipeDown();
+            break;
+        case LEFT:
+            mTouchKeyboardGestureListener.onSwipeLeft();
+            break;
+        case RIGHT:
+            mTouchKeyboardGestureListener.onSwipeRight();
+            break;
+        default:
+            break;
+        }
+    }
+
+    private boolean isTouchKeyboardSwipe(final KeyEvent keyEvent) {
+        return isInputViewShown() && hasReducedHardwareKeyboard()
+                && TouchKeyboardGestureDetector.isDpadSwipeKey(keyEvent.getKeyCode())
+                && TouchKeyboardGestureDetector.isFromBuiltInTouchKeyboard(keyEvent);
+    }
 
     private boolean shouldHandleReducedHardwareKey(final KeyEvent keyEvent) {
         final EditorInfo editorInfo = getCurrentInputEditorInfo();

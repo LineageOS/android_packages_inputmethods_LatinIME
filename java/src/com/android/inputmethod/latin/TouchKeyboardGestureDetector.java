@@ -8,6 +8,7 @@ package com.android.inputmethod.latin;
 import android.content.Context;
 import android.view.GestureDetector;
 import android.view.InputDevice;
+import android.view.KeyEvent;
 import android.view.MotionEvent;
 
 import javax.annotation.Nullable;
@@ -52,6 +53,33 @@ public final class TouchKeyboardGestureDetector extends GestureDetector.SimpleOn
         }
         final InputDevice device = event.getDevice();
         return device != null && !device.isExternal() && !device.isVirtual();
+    }
+
+    public static boolean isFromBuiltInTouchKeyboard(final KeyEvent event) {
+        final InputDevice device = event.getDevice();
+        return device != null && !device.isExternal() && !device.isVirtual()
+                && device.supportsSource(InputDevice.SOURCE_KEYBOARD)
+                && (device.supportsSource(InputDevice.SOURCE_TOUCHPAD)
+                        || device.supportsSource(InputDevice.SOURCE_TOUCHSCREEN));
+    }
+
+    public static Swipe classifyDpadKey(final int keyCode) {
+        switch (keyCode) {
+        case KeyEvent.KEYCODE_DPAD_UP:
+            return Swipe.UP;
+        case KeyEvent.KEYCODE_DPAD_DOWN:
+            return Swipe.DOWN;
+        case KeyEvent.KEYCODE_DPAD_LEFT:
+            return Swipe.LEFT;
+        case KeyEvent.KEYCODE_DPAD_RIGHT:
+            return Swipe.RIGHT;
+        default:
+            return Swipe.NONE;
+        }
+    }
+
+    public static boolean isDpadSwipeKey(final int keyCode) {
+        return classifyDpadKey(keyCode) != Swipe.NONE;
     }
 
     public void onHardwareKeyDown(final long eventTime) {

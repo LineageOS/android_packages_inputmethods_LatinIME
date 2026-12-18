@@ -7,6 +7,8 @@ package com.android.inputmethod.latin;
 
 import static org.junit.Assert.assertEquals;
 
+import android.view.KeyEvent;
+
 import androidx.test.filters.SmallTest;
 import androidx.test.runner.AndroidJUnit4;
 
@@ -61,5 +63,25 @@ public class TouchKeyboardGestureDetectorTests {
     public void testDiagonalSwipeIsIgnored() {
         assertEquals(Swipe.NONE, TouchKeyboardGestureDetector.classifySwipe(
                 200f, 150f, FAST, FAST, UNITS_PER_DP));
+    }
+
+    @Test
+    public void testDpadKeysMapToSwipes() {
+        assertEquals(Swipe.UP, TouchKeyboardGestureDetector.classifyDpadKey(
+                KeyEvent.KEYCODE_DPAD_UP));
+        assertEquals(Swipe.DOWN, TouchKeyboardGestureDetector.classifyDpadKey(
+                KeyEvent.KEYCODE_DPAD_DOWN));
+        assertEquals(Swipe.LEFT, TouchKeyboardGestureDetector.classifyDpadKey(
+                KeyEvent.KEYCODE_DPAD_LEFT));
+        assertEquals(Swipe.RIGHT, TouchKeyboardGestureDetector.classifyDpadKey(
+                KeyEvent.KEYCODE_DPAD_RIGHT));
+    }
+
+    @Test
+    public void testNonDpadKeysAreNotSwipes() {
+        assertEquals(Swipe.NONE, TouchKeyboardGestureDetector.classifyDpadKey(
+                KeyEvent.KEYCODE_DPAD_CENTER));
+        assertEquals(Swipe.NONE, TouchKeyboardGestureDetector.classifyDpadKey(
+                KeyEvent.KEYCODE_A));
     }
 }
