@@ -189,6 +189,28 @@ public class MoreKeysKeyboardView extends KeyboardView implements MoreKeysPanel 
         }
     }
 
+    /** Selects a key for input that has no coordinates, such as a game controller's. */
+    void selectKey(final Key key) {
+        clearSelection();
+        updatePressKeyGraphics(key);
+        mCurrentKey = key;
+    }
+
+    void clearSelection() {
+        if (mCurrentKey != null) {
+            updateReleaseKeyGraphics(mCurrentKey);
+            mCurrentKey = null;
+        }
+    }
+
+    void inputSelectedKey() {
+        if (mCurrentKey != null) {
+            updateReleaseKeyGraphics(mCurrentKey);
+            onKeyInput(mCurrentKey, Constants.NOT_A_COORDINATE, Constants.NOT_A_COORDINATE);
+            mCurrentKey = null;
+        }
+    }
+
     /**
      * Performs the specific action for this panel when the user presses a key on the panel.
      */

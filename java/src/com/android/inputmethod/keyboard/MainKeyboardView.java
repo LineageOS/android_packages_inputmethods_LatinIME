@@ -24,9 +24,11 @@ import android.content.pm.PackageManager;
 import android.content.res.TypedArray;
 import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.Outline;
 import android.graphics.Paint;
 import android.graphics.Paint.Align;
 import android.graphics.Typeface;
+import android.graphics.drawable.Drawable;
 import android.preference.PreferenceManager;
 import android.text.TextUtils;
 import android.util.AttributeSet;
@@ -169,6 +171,10 @@ public final class MainKeyboardView extends KeyboardView implements DrawingProxy
     private final TimerHandler mTimerHandler;
     private final int mLanguageOnSpacebarHorizontalMargin;
 
+    private final GamepadKeyNavigator mGamepadKeyNavigator = new GamepadKeyNavigator(this);
+    private final Paint mGamepadFocusPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Outline mGamepadFocusOutline = new Outline();
+
     private MainKeyboardAccessibilityDelegate mAccessibilityDelegate;
 
     public MainKeyboardView(final Context context, final AttributeSet attrs) {
@@ -273,6 +279,10 @@ public final class MainKeyboardView extends KeyboardView implements DrawingProxy
 
         mLanguageOnSpacebarHorizontalMargin = (int)getResources().getDimension(
                 R.dimen.config_language_on_spacebar_horizontal_margin);
+
+        mGamepadFocusPaint.setStyle(Paint.Style.STROKE);
+        mGamepadFocusPaint.setStrokeWidth(getResources().getDimension(
+                R.dimen.config_gamepad_focus_stroke_width));
     }
 
     @Override
@@ -365,6 +375,11 @@ public final class MainKeyboardView extends KeyboardView implements DrawingProxy
     public void setKeyboardActionListener(final KeyboardActionListener listener) {
         mKeyboardActionListener = listener;
         PointerTracker.setKeyboardActionListener(listener);
+        mGamepadKeyNavigator.setKeyboardActionListener(listener);
+    }
+
+    public GamepadKeyNavigator getGamepadKeyNavigator() {
+        return mGamepadKeyNavigator;
     }
 
     // TODO: We should reconsider which coordinate system should be used to represent keyboard
@@ -395,6 +410,7 @@ public final class MainKeyboardView extends KeyboardView implements DrawingProxy
                 keyboard, -getPaddingLeft(), -getPaddingTop() + getVerticalCorrection());
         PointerTracker.setKeyDetector(mKeyDetector);
         mMoreKeysKeyboardCache.clear();
+        mGamepadKeyNavigator.onKeyboardChanged();
 
         mSpaceKey = keyboard.getKey(Constants.CODE_SPACE);
         final int keyHeight = keyboard.mMostCommonKeyHeight - keyboard.mVerticalGap;
@@ -595,6 +611,14 @@ public final class MainKeyboardView extends KeyboardView implements DrawingProxy
     @Nullable
     public MoreKeysPanel showMoreKeysKeyboard(@Nonnull final Key key,
             @Nonnull final PointerTracker tracker) {
+        final int[] lastCoords = CoordinateUtils.newInstance();
+        tracker.getLastCoordinates(lastCoords);
+        return showMoreKeysKeyboard(key, CoordinateUtils.x(lastCoords));
+    }
+
+    /** @param touchX the x of the touch that holds the key, or of the key's center if none does */
+    @Nullable
+    MoreKeysKeyboardView showMoreKeysKeyboard(@Nonnull final Key key, final int touchX) {
         final MoreKeySpec[] moreKeys = key.getMoreKeys();
         if (moreKeys == null) {
             return null;
@@ -624,15 +648,13 @@ public final class MainKeyboardView extends KeyboardView implements DrawingProxy
         moreKeysKeyboardView.setKeyboard(moreKeysKeyboard);
         container.measure(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
 
-        final int[] lastCoords = CoordinateUtils.newInstance();
-        tracker.getLastCoordinates(lastCoords);
         final boolean keyPreviewEnabled = mKeyPreviewDrawParams.isPopupEnabled()
                 && !key.noKeyPreview();
         // The more keys keyboard is usually horizontally aligned with the center of the parent key.
         // If showMoreKeysKeyboardAtTouchedPoint is true and the key preview is disabled, the more
         // keys keyboard is placed at the touch point of the parent key.
         final int pointX = (mConfigShowMoreKeysKeyboardAtTouchedPoint && !keyPreviewEnabled)
-                ? CoordinateUtils.x(lastCoords)
+                ? touchX
                 : key.getX() + key.getWidth() / 2;
         // The more keys keyboard is usually vertically aligned with the top edge of the parent key
         // (plus vertical gap). If the key preview is enabled, the more keys keyboard is vertically
@@ -698,6 +720,9 @@ public final class MainKeyboardView extends KeyboardView implements DrawingProxy
         if (getKeyboard() == null) {
             return false;
         }
+        if (event.getActionMasked() == MotionEvent.ACTION_DOWN) {
+            mGamepadKeyNavigator.onTouch();
+        }
         if (mNonDistinctMultitouchHelper != null) {
             if (event.getPointerCount() > 1 && mTimerHandler.isInKeyRepeat()) {
                 // Key repeating timer will be canceled if 2 or more keys are in action.
@@ -735,6 +760,7 @@ public final class MainKeyboardView extends KeyboardView implements DrawingProxy
 
     public void closing() {
         cancelAllOngoingEvents();
+        mGamepadKeyNavigator.cancelPress();
         mMoreKeysKeyboardCache.clear();
     }
 
@@ -821,6 +847,37 @@ public final class MainKeyboardView extends KeyboardView implements DrawingProxy
         } else if (code == Constants.CODE_LANGUAGE_SWITCH) {
             drawKeyPopupHint(key, canvas, paint, params);
         }
+    }
+
+    @Override
+    protected void onDrawKeyBackground(@Nonnull final Key key, @Nonnull final Canvas canvas,
+            @Nonnull final Drawable background) {
+        super.onDrawKeyBackground(key, canvas, background);
+        if (key == mGamepadKeyNavigator.getFocusedKey()) {
+            drawGamepadFocus(key, canvas, background);
+        }
+    }
+
+    private void drawGamepadFocus(final Key key, final Canvas canvas, final Drawable background) {
+        // The stroke's inner edge is the key's edge, so the stroke covers nothing the key shows.
+        final float offset = mGamepadFocusPaint.getStrokeWidth() / 2.0f;
+        background.getOutline(mGamepadFocusOutline);
+        // The radius of a background that isn't a rounded rectangle is negative.
+        final float radius = Math.max(mGamepadFocusOutline.getRadius(), 0.0f) + offset;
+        // Every theme sets the color of a key's label apart from the key's background.
+        mGamepadFocusPaint.setColor(key.selectTextColor(getKeyDrawParams()));
+        canvas.drawRoundRect(-offset, -offset, key.getDrawWidth() + offset,
+                key.getHeight() + offset, radius, radius, mGamepadFocusPaint);
+    }
+
+    // The focus is drawn in the gaps around its key, which a redraw of the key alone doesn't clear.
+    @Override
+    public void invalidateKey(@Nullable final Key key) {
+        if (key != null && key == mGamepadKeyNavigator.getFocusedKey()) {
+            invalidateAllKeys();
+            return;
+        }
+        super.invalidateKey(key);
     }
 
     private boolean fitsTextIntoWidth(final int width, final String text, final Paint paint) {
