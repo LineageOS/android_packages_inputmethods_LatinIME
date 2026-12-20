@@ -50,6 +50,7 @@ import android.util.SparseArray;
 import android.view.Display;
 import android.view.Gravity;
 import android.view.KeyEvent;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup.LayoutParams;
 import android.view.Window;
@@ -72,6 +73,8 @@ import com.android.inputmethod.event.Event;
 import com.android.inputmethod.event.HardwareEventDecoder;
 import com.android.inputmethod.event.HardwareKeyboardEventDecoder;
 import com.android.inputmethod.event.InputTransaction;
+import com.android.inputmethod.keyboard.GamepadInputHandler;
+import com.android.inputmethod.keyboard.GamepadKeyNavigator;
 import com.android.inputmethod.keyboard.Keyboard;
 import com.android.inputmethod.keyboard.KeyboardActionListener;
 import com.android.inputmethod.keyboard.KeyboardId;
@@ -168,6 +171,8 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
     @UsedForTesting final KeyboardSwitcher mKeyboardSwitcher;
     private final SubtypeState mSubtypeState = new SubtypeState();
     private EmojiAltPhysicalKeyDetector mEmojiAltPhysicalKeyDetector;
+    private final GamepadInputHandler mGamepadInputHandler =
+            new GamepadInputHandler(new GamepadListener());
     private StatsUtilsManager mStatsUtilsManager;
     // Working variable for {@link #startShowingInputView()} and
     // {@link #onEvaluateInputViewShown()}.
@@ -1124,6 +1129,7 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
 
     void onFinishInputViewInternal(final boolean finishingInput) {
         super.onFinishInputView(finishingInput);
+        mGamepadInputHandler.reset();
         cleanupInternalStateForFinishInput();
     }
 
@@ -1804,9 +1810,83 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
         return newDecoder;
     }
 
+    private final class GamepadListener implements GamepadInputHandler.Listener {
+        @Override
+        public void onMove(final int dx, final int dy) {
+            final GamepadKeyNavigator navigator = getGamepadKeyNavigator();
+            if (navigator != null) {
+                navigator.move(dx, dy);
+            }
+        }
+
+        @Override
+        public void onSelectDown(final int repeatCount) {
+            final GamepadKeyNavigator navigator = getGamepadKeyNavigator();
+            if (navigator != null) {
+                navigator.selectDown(repeatCount);
+            }
+        }
+
+        @Override
+        public void onSelectUp() {
+            final GamepadKeyNavigator navigator = getGamepadKeyNavigator();
+            if (navigator != null) {
+                navigator.selectUp();
+            }
+        }
+
+        @Override
+        public void onBack() {
+            final GamepadKeyNavigator navigator = getGamepadKeyNavigator();
+            if (navigator != null && navigator.closeMoreKeysPanel()) {
+                return;
+            }
+            if (mKeyboardSwitcher.isShowingEmojiPalettes()) {
+                // The emoji palettes' key that returns to the alphabet keyboard has this code.
+                final int code = Constants.CODE_ALPHA_FROM_EMOJI;
+                onPressKey(code, 0 /* repeatCount */, true /* isSinglePointer */);
+                onCodeInput(code, Constants.NOT_A_COORDINATE, Constants.NOT_A_COORDINATE,
+                        false /* isKeyRepeat */);
+                onReleaseKey(code, false /* withSliding */);
+                return;
+            }
+            requestHideSelf(0 /* flags */);
+        }
+
+        @Override
+        public void onKey(final int code, final int repeatCount) {
+            final GamepadKeyNavigator navigator = getGamepadKeyNavigator();
+            if (navigator != null) {
+                navigator.pressKey(code, repeatCount);
+            }
+        }
+
+        @Override
+        public void onMoveCursor(final boolean right) {
+            if (getCurrentInputConnection() != null) {
+                onMovePointer(right ? 1 : -1);
+            }
+        }
+    }
+
+    @Nullable
+    private GamepadKeyNavigator getGamepadKeyNavigator() {
+        final MainKeyboardView mainKeyboardView = mKeyboardSwitcher.getMainKeyboardView();
+        return (mainKeyboardView == null) ? null : mainKeyboardView.getGamepadKeyNavigator();
+    }
+
+    @Override
+    public boolean onGenericMotionEvent(final MotionEvent event) {
+        return mGamepadInputHandler.onGenericMotionEvent(event, isInputViewShown())
+                || super.onGenericMotionEvent(event);
+    }
+
     // Hooks for hardware keyboard
     @Override
     public boolean onKeyDown(final int keyCode, final KeyEvent keyEvent) {
+        if (mGamepadInputHandler.onKeyDown(keyEvent, isInputViewShown())) {
+            return true;
+        }
         if (mEmojiAltPhysicalKeyDetector == null) {
             mEmojiAltPhysicalKeyDetector = new EmojiAltPhysicalKeyDetector(
                     getApplicationContext().getResources());
@@ -1832,6 +1912,9 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
 
     @Override
     public boolean onKeyUp(final int keyCode, final KeyEvent keyEvent) {
+        if (mGamepadInputHandler.onKeyUp(keyEvent)) {
+            return true;
+        }
         if (mEmojiAltPhysicalKeyDetector == null) {
             mEmojiAltPhysicalKeyDetector = new EmojiAltPhysicalKeyDetector(
                     getApplicationContext().getResources());

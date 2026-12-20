@@ -68,6 +68,8 @@
     <integer name="config_language_on_spacebar_final_alpha">128</integer>
     <dimen name="config_language_on_spacebar_horizontal_margin">1dp</dimen>
 
+    <dimen name="config_gamepad_focus_stroke_width">2dp</dimen>
+
     <integer name="config_gesture_floating_preview_text_linger_timeout">200</integer>
     <integer name="config_gesture_trail_fadeout_start_delay">100</integer>
     <integer name="config_gesture_trail_fadeout_duration">800</integer>
