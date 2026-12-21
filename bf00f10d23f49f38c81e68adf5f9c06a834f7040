@@ -1,0 +1,38 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "a08bc7fb_e3da2566",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 34519
+      },
+      "writtenOn": "2026-12-21T10:49:28Z",
+      "side": 1,
+      "message": "TextViewCompatUtils have no more callers left as well, so that could be looked over and dropped imo",
+      "revId": "bf00f10d23f49f38c81e68adf5f9c06a834f7040",
+      "serverId": "1ec6b3db-b2c1-4fa4-84a2-4c7efe89ba71"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "59b27551_95772f80",
+        "filename": "java/src/com/android/inputmethod/latin/setup/SetupWizardActivity.java",
+        "patchSetId": 2
+      },
+      "lineNbr": 195,
+      "author": {
+        "id": 34519
+      },
+      "writtenOn": "2026-12-21T10:49:28Z",
+      "side": 1,
+      "message": "this does add a behaviour change that the commit message doesn\u0027t mention, was it intentional from your end?",
+      "revId": "bf00f10d23f49f38c81e68adf5f9c06a834f7040",
+      "serverId": "1ec6b3db-b2c1-4fa4-84a2-4c7efe89ba71"
+    }
+  ]
+}
