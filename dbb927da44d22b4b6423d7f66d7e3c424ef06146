@@ -16,6 +16,57 @@
       "message": "Make sure both AOSP and Gradle works",
       "revId": "dbb927da44d22b4b6423d7f66d7e3c424ef06146",
       "serverId": "1ec6b3db-b2c1-4fa4-84a2-4c7efe89ba71"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "d73c329a_903e6389",
+        "filename": "java/src/com/android/inputmethod/latin/SystemBroadcastReceiver.java",
+        "patchSetId": 2
+      },
+      "lineNbr": 20,
+      "author": {
+        "id": 34519
+      },
+      "writtenOn": "2026-12-21T10:53:06Z",
+      "side": 1,
+      "message": "fix the import orders pls.",
+      "revId": "dbb927da44d22b4b6423d7f66d7e3c424ef06146",
+      "serverId": "1ec6b3db-b2c1-4fa4-84a2-4c7efe89ba71"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "8cdfde65_6825446f",
+        "filename": "java/src/com/android/inputmethod/latin/SystemBroadcastReceiver.java",
+        "patchSetId": 2
+      },
+      "lineNbr": 112,
+      "author": {
+        "id": 34519
+      },
+      "writtenOn": "2026-12-21T10:53:06Z",
+      "side": 1,
+      "message": "I think this could be a separate commit since it does address a valid bug that exists even on release builds",
+      "revId": "dbb927da44d22b4b6423d7f66d7e3c424ef06146",
+      "serverId": "1ec6b3db-b2c1-4fa4-84a2-4c7efe89ba71"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "f16f6cae_b38ae46a",
+        "filename": "java/src/com/android/inputmethod/latin/utils/SubtypeLocaleUtils.java",
+        "patchSetId": 2
+      },
+      "lineNbr": 46,
+      "author": {
+        "id": 34519
+      },
+      "writtenOn": "2026-12-21T10:53:06Z",
+      "side": 1,
+      "message": "placeholder comment that could be removed as well",
+      "revId": "dbb927da44d22b4b6423d7f66d7e3c424ef06146",
+      "serverId": "1ec6b3db-b2c1-4fa4-84a2-4c7efe89ba71"
     }
   ]
 }
