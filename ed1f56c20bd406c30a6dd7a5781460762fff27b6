@@ -1,0 +1,55 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "093770c9_3450ad5f",
+        "filename": "java/src/com/android/inputmethod/latin/settings/CustomPreferenceFragment.java",
+        "patchSetId": 2
+      },
+      "lineNbr": 101,
+      "author": {
+        "id": 34519
+      },
+      "writtenOn": "2026-12-21T10:47:40Z",
+      "side": 1,
+      "message": "Can break in next androidx version bump, keep in mind",
+      "revId": "ed1f56c20bd406c30a6dd7a5781460762fff27b6",
+      "serverId": "1ec6b3db-b2c1-4fa4-84a2-4c7efe89ba71"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "93f6fd27_d9a156ce",
+        "filename": "java/src/com/android/inputmethod/latin/settings/CustomPreferenceFragment.java",
+        "patchSetId": 2
+      },
+      "lineNbr": 120,
+      "author": {
+        "id": 34519
+      },
+      "writtenOn": "2026-12-21T10:47:40Z",
+      "side": 1,
+      "message": "I think setIconSpaceReserved(false) on the preferences does the same thing here. `Preference#onBindViewHolder` already resets the icon frame visibility, so this works, but setting the flag might be a bit cleaner than poking at the view in the adapter.",
+      "revId": "ed1f56c20bd406c30a6dd7a5781460762fff27b6",
+      "serverId": "1ec6b3db-b2c1-4fa4-84a2-4c7efe89ba71"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "c2a23ebc_e02e5fcd",
+        "filename": "java/src/com/android/inputmethod/latin/settings/CustomPreferenceFragment.java",
+        "patchSetId": 2
+      },
+      "lineNbr": 130,
+      "author": {
+        "id": 34519
+      },
+      "writtenOn": "2026-12-21T10:47:40Z",
+      "side": 1,
+      "message": "This builds a new GradientDrawable + RippleDrawable on every bind. Not a big deal for a settings list, but since there are only four corner combinations, maybe cache them?",
+      "revId": "ed1f56c20bd406c30a6dd7a5781460762fff27b6",
+      "serverId": "1ec6b3db-b2c1-4fa4-84a2-4c7efe89ba71"
+    }
+  ]
+}
