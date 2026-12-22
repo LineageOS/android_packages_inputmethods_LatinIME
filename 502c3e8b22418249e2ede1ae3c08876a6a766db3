@@ -18,6 +18,24 @@
       "serverId": "1ec6b3db-b2c1-4fa4-84a2-4c7efe89ba71"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "6539f659_3ee2cb7c",
+        "filename": "java/src/com/android/inputmethod/keyboard/GamepadInputHandler.java",
+        "patchSetId": 1
+      },
+      "lineNbr": 236,
+      "author": {
+        "id": 39115
+      },
+      "writtenOn": "2026-12-22T05:56:16Z",
+      "side": 1,
+      "message": "Yes, good catch. A virtual controller presenting itself as a Steam Controller, reporting its d-pad both ways: as buttons and as a HAT, did cause double input. Fixed in patch set 2: the form that is pressed first moves the focus, and the other is ignored until the first is released.",
+      "parentUuid": "7898994a_a2315dcf",
+      "revId": "502c3e8b22418249e2ede1ae3c08876a6a766db3",
+      "serverId": "1ec6b3db-b2c1-4fa4-84a2-4c7efe89ba71"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "1a6b7b4a_3a67a357",
@@ -31,6 +49,24 @@
       "writtenOn": "2026-12-22T01:35:16Z",
       "side": 1,
       "message": "does checking gamepad inputs here add any noticeable latency for hw keyboard interaction?",
+      "revId": "502c3e8b22418249e2ede1ae3c08876a6a766db3",
+      "serverId": "1ec6b3db-b2c1-4fa4-84a2-4c7efe89ba71"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "58911a4e_c07c6e01",
+        "filename": "java/src/com/android/inputmethod/latin/LatinIME.java",
+        "patchSetId": 1
+      },
+      "lineNbr": 1887,
+      "author": {
+        "id": 39115
+      },
+      "writtenOn": "2026-12-22T05:56:16Z",
+      "side": 1,
+      "message": "Not even close, but patch set 2 improves it anyway. For any source that isn\u0027t a gamepad, the only cost is checking whether it\u0027s a gamepad. On my device, that check cost ~60ns.",
+      "parentUuid": "1a6b7b4a_3a67a357",
       "revId": "502c3e8b22418249e2ede1ae3c08876a6a766db3",
       "serverId": "1ec6b3db-b2c1-4fa4-84a2-4c7efe89ba71"
     }
