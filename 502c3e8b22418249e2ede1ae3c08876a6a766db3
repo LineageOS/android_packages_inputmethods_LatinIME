@@ -1,0 +1,38 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "7898994a_a2315dcf",
+        "filename": "java/src/com/android/inputmethod/keyboard/GamepadInputHandler.java",
+        "patchSetId": 1
+      },
+      "lineNbr": 236,
+      "author": {
+        "id": 27741
+      },
+      "writtenOn": "2026-12-22T01:35:16Z",
+      "side": 1,
+      "message": "does respecting both HAT and dpad buttons separately result in any input doubling if a controller driver implements both?",
+      "revId": "502c3e8b22418249e2ede1ae3c08876a6a766db3",
+      "serverId": "1ec6b3db-b2c1-4fa4-84a2-4c7efe89ba71"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "1a6b7b4a_3a67a357",
+        "filename": "java/src/com/android/inputmethod/latin/LatinIME.java",
+        "patchSetId": 1
+      },
+      "lineNbr": 1887,
+      "author": {
+        "id": 27741
+      },
+      "writtenOn": "2026-12-22T01:35:16Z",
+      "side": 1,
+      "message": "does checking gamepad inputs here add any noticeable latency for hw keyboard interaction?",
+      "revId": "502c3e8b22418249e2ede1ae3c08876a6a766db3",
+      "serverId": "1ec6b3db-b2c1-4fa4-84a2-4c7efe89ba71"
+    }
+  ]
+}
