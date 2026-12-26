@@ -37,6 +37,24 @@
     {
       "unresolved": false,
       "key": {
+        "uuid": "83503a03_5ca14091",
+        "filename": "java/src/com/android/inputmethod/latin/SystemBroadcastReceiver.java",
+        "patchSetId": 2
+      },
+      "lineNbr": 20,
+      "author": {
+        "id": 15346
+      },
+      "writtenOn": "2026-12-26T13:47:46Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "d73c329a_903e6389",
+      "revId": "dbb927da44d22b4b6423d7f66d7e3c424ef06146",
+      "serverId": "1ec6b3db-b2c1-4fa4-84a2-4c7efe89ba71"
+    },
+    {
+      "unresolved": false,
+      "key": {
         "uuid": "8cdfde65_6825446f",
         "filename": "java/src/com/android/inputmethod/latin/SystemBroadcastReceiver.java",
         "patchSetId": 2
