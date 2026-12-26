@@ -245,6 +245,20 @@ public final class InputLogic {
      */
     public InputTransaction onTextInput(final SettingsValues settingsValues, final Event event,
             final int keyboardShiftMode, final LatinIME.UIHandler handler) {
+        return commitTextInput(settingsValues, event, keyboardShiftMode, handler, false);
+    }
+
+    public InputTransaction onPasteText(final SettingsValues settingsValues, final Event event,
+            final int keyboardShiftMode, final LatinIME.UIHandler handler) {
+        final InputTransaction inputTransaction =
+                commitTextInput(settingsValues, event, keyboardShiftMode, handler, true);
+        mLastComposedWord.deactivate();
+        return inputTransaction;
+    }
+
+    private InputTransaction commitTextInput(final SettingsValues settingsValues,
+            final Event event, final int keyboardShiftMode, final LatinIME.UIHandler handler,
+            final boolean isPaste) {
         final String rawText = event.getTextToCommit().toString();
         final InputTransaction inputTransaction = new InputTransaction(settingsValues, event,
                 SystemClock.uptimeMillis(), mSpaceState,
@@ -256,7 +270,7 @@ public final class InputLogic {
             resetComposingState(true /* alsoResetLastComposedWord */);
         }
         handler.postUpdateSuggestionStrip(SuggestedWords.INPUT_STYLE_TYPING);
-        final String text = performSpecificTldProcessingOnTextInput(rawText);
+        final String text = isPaste ? rawText : performSpecificTldProcessingOnTextInput(rawText);
         if (SpaceState.PHANTOM == mSpaceState) {
             insertAutomaticSpaceIfOptionsAndTextAllow(settingsValues);
         }
@@ -265,7 +279,7 @@ public final class InputLogic {
         mConnection.endBatchEdit();
         // Space state must be updated before calling updateShiftState
         mSpaceState = SpaceState.NONE;
-        mEnteredText = text;
+        mEnteredText = isPaste ? null : text;
         mWordBeingCorrectedByCursor = null;
         inputTransaction.setDidAffectContents();
         inputTransaction.requireShiftUpdate(InputTransaction.SHIFT_UPDATE_NOW);

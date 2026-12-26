@@ -1481,7 +1481,13 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
     @Override
     public void pickClipboardSuggestion(final ClipboardSuggestion suggestion,
             final ClipboardSuggestion.Match match) {
-        onTextInput(match.getText());
+        final Event event = Event.createSoftwareTextEvent(match.getText(),
+                Constants.CODE_OUTPUT_TEXT);
+        final InputTransaction completeInputTransaction =
+                mInputLogic.onPasteText(mSettings.getCurrent(), event,
+                        mKeyboardSwitcher.getKeyboardShiftMode(), mHandler);
+        updateStateAfterInputTransaction(completeInputTransaction);
+        mKeyboardSwitcher.onEvent(event, getCurrentAutoCapsState(), getCurrentRecapitalizeState());
         mClipboardSuggestionMonitor.consume(suggestion);
     }
 
