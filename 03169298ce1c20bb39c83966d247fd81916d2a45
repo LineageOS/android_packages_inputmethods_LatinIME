@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "564a0727_4abf1963",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 34519
+      },
+      "writtenOn": "2026-12-27T05:02:33Z",
+      "side": 1,
+      "message": "Works fine on Q25 and iceland as i just tested, no regressions",
+      "revId": "03169298ce1c20bb39c83966d247fd81916d2a45",
+      "serverId": "1ec6b3db-b2c1-4fa4-84a2-4c7efe89ba71"
+    }
+  ]
+}
